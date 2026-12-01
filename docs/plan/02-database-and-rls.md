@@ -38,4 +38,25 @@ Anonymous or demo behaviour (task 09), Supabase Auth configuration (task 03), an
 
 ## Handoff
 
-_Not started._
+Status: **done**. `supabase db reset` applies all three migrations, `supabase test db` passes 66 of 66, and `lib/supabase/database.types.ts` is generated and type-checks. As a mutation check, I weakened the Project delete policy and dropped the Assignee constraint in the live database; the tests failed, and passed again after a reset.
+
+Local stack: `npx supabase start` (Docker Desktop; its `docker` binary is not on PATH by default, which the CLI does not need). Regenerate types after any migration with `npm run db:types`.
+
+### What exists
+
+- `supabase/migrations/…_profiles.sql`: `profiles` and the `on_auth_user_created` trigger.
+- `supabase/migrations/…_projects_and_members.sql`: `projects`, `members`, policy helpers, all RLS policies for those tables and for profiles, `create_project` and `invite_member`.
+- `supabase/migrations/…_tasks.sql`: the status and priority enums, `tasks`, and its policies.
+- `supabase/tests/database/policies.test.sql`: one file, one fixture, 66 assertions covering every Acceptance item.
+- npm scripts `db:reset`, `db:test`, `db:types`.
+
+### Design notes for later tasks
+
+- **Writes**: clients cannot insert into `projects` or `members`. Use `rpc('create_project', { p_name, p_description })` and `rpc('invite_member', { p_project_id, p_email })`. Removing a Member is a plain delete on `members` (Owner only).
+- **Invite errors**, by SQLSTATE: `42501` caller is not a Member, `TD001` no such user, `TD002` already a Member. PostgREST returns the SQLSTATE as `error.code`.
+- **Owner**: `projects.owner_id` is fixed (no update privilege), and the Owner also has a `members` row with `role = 'owner'`. A partial unique index allows one such row per Project, and nothing can delete it except deleting the Project or the Owner's account. Deleting the Owner's account deletes the Project.
+- **Column privileges**: Members can update only `projects.name` and `description`. Task `project_id` and `created_by` are fixed after insert, so a Task cannot move Projects. The Status, Priority, Deadline, Assignee and `position` are updatable.
+- **Assignee**: a composite foreign key `(project_id, assignee_id)` to `members` enforces Membership, and `on delete set null (assignee_id)` unassigns Tasks when a Member is removed. A violation is `23503`.
+- **`tasks.position`** is `text collate "C"`. Keys are not unique; order by `position` then `id` for a stable result.
+- **Anonymous sign-ins** get a profile with a null email and display name `Guest`. This keeps sign-in from failing; the Demo Session task owns the rest.
+- **`created_by`** defaults to `auth.uid()` and a policy requires it to match, so omit it on insert.

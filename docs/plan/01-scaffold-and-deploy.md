@@ -36,9 +36,9 @@ Any feature code, Supabase schema, auth, styling beyond what the spike has.
 
 ## Handoff
 
-Status: **blocked** on the Netlify acceptance item. Everything else is done and verified locally.
+Status: **done**. Every Acceptance item was run and observed.
 
-Missing: a Git remote and a Netlify site connected to it (both user-only). Once they exist: push `main`, confirm the Netlify build succeeds and the deployed page has styles (light and dark backgrounds from `app/theme.css.ts`). If Turbopack fails there, write the ADR and fall back as the Acceptance section says. Then set the task to `done`.
+Netlify: https://task-dshbrd.netlify.app/. The build succeeded on Turbopack with no `netlify.toml`, so the webpack fallback and its ADR were not needed. The deployed HTML links a Turbopack-built stylesheet that contains the theme variables, the dark-mode media query and the `body` rules from `app/theme.css.ts`.
 
 ### What exists
 
@@ -51,11 +51,11 @@ Missing: a Git remote and a Netlify site connected to it (both user-only). Once 
 - `.env.example` lists the Supabase URL and publishable key, and the Google OAuth client id and secret.
 - `AGENTS.md` has the Conventions section.
 - No `netlify.toml`. Add one only if the Netlify build needs it.
-- A Git repository already existed with no commits; the first commit is `e551980`. No remote is configured.
+- A Git repository already existed with no commits; the first commit is `e551980`. The remote is `origin` on GitHub; the user pushed `main` and connected Netlify.
 
-### Verified locally
+### Verified
 
-`npm run typecheck`, `lint`, `test`, `format:check` pass. `npm run build` prints `Next.js 16.4.5 (Turbopack)` and succeeds. `npm run test:e2e` passes against the built app. Node here is v26.13.1; Node 22.12 was not run.
+`npm run typecheck`, `lint`, `test`, `format:check` pass. `npm run build` prints `Next.js 16.4.5 (Turbopack)` and succeeds. `npm run test:e2e` passes against the built app. Node here is v26.13.1; Node 22.12 was not run. The deployed page returns 200 and its CSS matches the theme.
 
 ### Deviations and gotchas
 
