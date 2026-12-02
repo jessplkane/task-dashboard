@@ -35,6 +35,15 @@ Choosing the shape of the seed data. It is always the same populated Project.
 - Two simultaneous sessions never see each other's data.
 - A pgTAP test covers persona-only lookup and the cleanup function.
 
+## Notes from earlier tasks
+
+- The sign-in page has a disabled "Try the demo" button from task 03; this task makes it work.
+- Anonymous sign-ins already get a profile with a null email and the display name `Guest` (task 02), and the Members panel shows only a name for a Member with no email (task 06).
+- `invite_member` is the function to change for persona-only lookup (task 02 and 06 handoffs: SQLSTATEs `TD001` no such user, `TD002` already a Member, `42501` not a Member). The Invite form already maps `TD001` to "No user has that email address."
+- Seed Tasks with position keys from `keyAfter` or `generateNKeysBetween` (`lib/ordering.ts`), not hand-typed strings. The Board's moves throw on a malformed neighbour key (task 08).
+- `tasks.created_by` defaults to `auth.uid()` and a policy requires it to match on insert (task 02). A seeding function inserting Tasks for the visitor should set it explicitly rather than rely on the default.
+- To drive a signed-in session in a script, see "Testing auth without Google" in the task 03 handoff.
+
 ## Handoff
 
 _Not started._

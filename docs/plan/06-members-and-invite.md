@@ -29,7 +29,7 @@ Autocomplete (deliberately not built: it would expose other Users' details), acc
 
 ## Handoff
 
-Done. Typecheck, lint, Prettier and Vitest (55 tests) pass. Every Acceptance item was run against the local stack with a throwaway Playwright script (22 of 23 checks passed; the one miss was a wrong expectation in the script, see below). The script is not committed, and task 10's suite should cover these flows.
+Done. Typecheck, lint, Prettier and Vitest (55 tests) pass. Every Acceptance item was run against the local stack with a throwaway Playwright script (22 of 23 checks passed; the one miss was a wrong expectation in the script about the email input's whitespace, see Decisions). The script is not committed, and task 10's suite should cover these flows.
 
 ### Verified
 
@@ -43,7 +43,7 @@ Done. Typecheck, lint, Prettier and Vitest (55 tests) pass. Every Acceptance ite
 - `lib/invite.ts`: `parseInviteEmail` (trim, lowercase, blank is an error) and `inviteFailureFromCode`, which names the SQLSTATEs `invite_member` raises (`TD001` no such user, `TD002` already a Member, `42501` not a Member). Tested in `lib/invite.test.ts`.
 - `lib/data/members.ts`: `listMembers` (Owner first, then join order, with display name and email), `inviteMember` (returns `{ ok: false, reason }` for the three named failures, throws on anything else) and `removeMember` (false when RLS matched no row).
 - `app/(app)/projects/[projectId]/actions.ts`: `inviteMemberAction` (bind the Project id) and `removeMemberAction(projectId, userId)`. The remove action checks the role itself, so a Member gets a specific message and not the generic "no longer a member".
-- `projects/[projectId]/_components/`: `members-panel.tsx` (Server Component: list, role badges, "(you)", Invite form), `invite-form.tsx`, `remove-member-dialog.tsx`, `members-panel.css.ts`. The Project page renders the panel under the header.
+- `projects/[projectId]/_components/`: `members-panel.tsx` (Server Component: list, role badges, "(you)", Invite form), `invite-form.tsx`, `remove-member-dialog.tsx`, `members-panel.css.ts`. The Project page renders the panel under the Board (added by task 07; it sat under the header until then).
 - `FormDialog`'s `trigger` takes optional `size` and `ariaLabel`, so a row's button reads "Remove" and is announced "Remove Bob".
 
 ### Decisions and deviations
@@ -55,5 +55,5 @@ Done. Typecheck, lint, Prettier and Vitest (55 tests) pass. Every Acceptance ite
 
 ### Gotchas
 
-- `useActionState` with a no-argument action (the remove form) still passes the previous state to the reducer; the remove action ignores it by not declaring the parameter.
+- The remove form's `useActionState` reducer takes no arguments and calls `removeMemberAction(projectId, userId)` directly, so the action declares no `previous` parameter.
 - To drive the app as a signed-in User in a script, sign in with `signInWithPassword` through `createServerClient` with an in-memory cookie jar, then add those cookies to the Playwright context; this gives correctly chunked `sb-*` cookies. Create users with the service-role admin API (`email_confirm: true`).

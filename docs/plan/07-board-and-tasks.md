@@ -33,7 +33,7 @@ Drag-and-drop, the "Move to…" menu, optimistic updates (task 08). Filters and 
 
 ## Handoff
 
-Done. Typecheck, lint, Prettier and Vitest (81 tests) pass. Every Acceptance item was run against the local stack with a throwaway Playwright script (26 checks, all passed; not committed, and task 10's suite should cover these flows). The existing Playwright suite was not re-run.
+Done. Typecheck, lint, Prettier and Vitest (81 tests) pass. Every Acceptance item was run against the local stack with a throwaway Playwright script (26 checks, all passed; not committed, and task 10's suite should cover these flows). The existing Playwright suite was not re-run. Task 08 has since reworked the Board's columns and cards; this file describes what task 07 built and marks what 08 changed.
 
 ### Verified
 
@@ -51,12 +51,12 @@ Done. Typecheck, lint, Prettier and Vitest (81 tests) pass. Every Acceptance ite
 - `lib/task-input.ts`: `parseTaskInput`, mirroring the `tasks` CHECK constraints (code points, as Postgres counts) and validating the Deadline as a real calendar date. `lib/task-options.ts`: `STATUSES`, `PRIORITIES` and their labels, for the forms, the columns and task 08's menu. `lib/deadline.ts`: `formatDeadline` (no `Date`, so the server and browser agree) and `deadlineDisplay`, which the card uses. `lib/task-errors.ts`: names SQLSTATE `23503` (Assignee not a Member) and `42501` (RLS).
 - `lib/data/tasks.ts`: `listTasks` (by `position`, then id), `createTask`, `updateTask`, `deleteTask`. Writes return `{ ok: false, reason }` for the named failures and throw otherwise. `updateTask` reads the current Status first and writes a new `position` only when it changes. Update and delete filter on both the Task id and the Project id.
 - `app/(app)/projects/[projectId]/actions.ts`: `createTaskAction`, `updateTaskAction` and `deleteTaskAction` beside the Member actions. They revalidate the Project page and home, whose counts depend on Tasks.
-- `projects/[projectId]/_components/`: `board.tsx` (columns, Server Component), `task-card.tsx` (Server Component), `deadline-label.tsx` (client: the Overdue badge), `task-form-dialog.tsx` (create and edit, with delete confirmation), `refresh-on-focus.tsx`, and their `.css.ts`. The page renders the Board between the header and the Members panel.
+- `projects/[projectId]/_components/`: `board.tsx` (the heading, New task and `RefreshOnFocus`; a Server Component), `deadline-label.tsx` (client: the Overdue badge), `task-form-dialog.tsx` (create and edit, with delete confirmation), `refresh-on-focus.tsx`, and their `.css.ts`. The page renders the Board between the header and the Members panel. **Changed by task 08:** the columns moved into the client `board-columns.tsx`, and `task-card.tsx` became a client component with a drag handle and a "Move to…" menu.
 
 ### Decisions and deviations
 
 - A Task with Priority None shows no badge, to keep cards quiet; the other three show "High priority" and so on.
-- Cards show only the Edit control. Task 08 makes the card draggable and adds "Move to…", so it will rework the card's footer.
+- Cards showed only the Edit control. Task 08 added the drag handle and "Move to…" menu to the footer.
 - The delete confirmation lives in the Edit dialog and not in a second dialog. The edit form stays mounted but hidden under it.
 - Two Members appending at the same moment can get the same key. That is harmless, because the Board orders by key and then id. Task 08 should not assume keys are unique.
 - The refresh on focus waits at least 2 seconds between refreshes, because a tab switch fires `focus` and `visibilitychange` together. It uses `router.refresh()`, which keeps client state, so an open dialog and its typed text survive.
@@ -64,5 +64,5 @@ Done. Typecheck, lint, Prettier and Vitest (81 tests) pass. Every Acceptance ite
 ### Gotchas
 
 - A `display: grid` class does not defeat the `hidden` attribute here, because `global.css.ts` sets `[hidden] { display: none !important }`.
-- A Server Component can render a Client Component and pass it plain props; `TaskCard` does that for `TaskFormDialog` and `DeadlineLabel`. The Task row is trimmed to the fields the dialog needs before it crosses.
+- A Server Component can render a Client Component and pass it plain props, and the Task row is trimmed to the fields the dialog needs before it crosses. (At the end of this task `TaskCard` was the Server Component doing that for `TaskFormDialog` and `DeadlineLabel`; it is now itself a client component under `BoardColumns`.)
 - Another `next dev` may already hold port 3000 and `.next/dev`. Use a different `-p` for a production smoke run.

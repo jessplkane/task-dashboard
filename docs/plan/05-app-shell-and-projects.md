@@ -56,7 +56,7 @@ Done. Typecheck, lint, Prettier, Vitest (51 tests) and Playwright (the existing 
 
 ### Decisions and deviations
 
-- The Project page is only a header (name, Owner or Member badge, description, Edit, and Delete for the Owner). Task 07 puts the Board under it.
+- The Project page was only a header (name, Owner or Member badge, description, Edit, and Delete for the Owner) when this task ended. Task 06 added the Members panel and task 07 the Board between them; see their handoffs.
 - Creating a Project redirects to its page. Edit closes the dialog and refreshes in place. Delete redirects home.
 - Validation messages are inline in the form, and a request-level failure shows in an error `Toast` inside the form. A toast raised over a modal cannot be dismissed by hand (task 04), so errors that happen inside a dialog stay inline.
 - The Overdue count shows "0 overdue" as plain text, and a red badge when above zero. It appears after hydration, so the card's last line fills in a moment after the first paint.

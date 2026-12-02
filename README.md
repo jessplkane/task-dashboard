@@ -18,17 +18,20 @@ The build is split into ten tasks; [`docs/plan/README.md`](docs/plan/README.md) 
 
 | Done                                                                                  | Still to build                                     |
 | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Scaffold and Netlify deploy                                                           | Members and Invite (06)                            |
-| Database schema, RLS and pgTAP policy tests                                           | Board and Tasks (07)                               |
-| Google sign-in and sessions                                                           | Drag-and-drop and optimistic updates (08)          |
-| Design system: tokens, primitives, `/showcase` with axe and keyboard tests            | Demo Session, the "Try the demo" sandbox (09)      |
-| App shell and Projects: list with open and Overdue counts, create, edit, Owner delete | End-to-end tests, accessibility pass, release (10) |
+| Scaffold and Netlify deploy                                                           | Demo Session, the "Try the demo" sandbox (09)      |
+| Database schema, RLS and pgTAP policy tests                                           | End-to-end tests, accessibility pass, release (10) |
+| Google sign-in and sessions                                                           |                                                    |
+| Design system: tokens, primitives, `/showcase` with axe and keyboard tests            |                                                    |
+| App shell and Projects: list with open and Overdue counts, create, edit, Owner delete |                                                    |
+| Members and Invite: Members panel, Invite by exact email, Owner removes Members       |                                                    |
+| Board and Tasks: three fixed columns, create, edit, delete, Overdue, refresh on focus |                                                    |
+| Drag-and-drop and optimistic updates: pointer, keyboard and a "Move to…" menu         |                                                    |
 
-A Project page shows its details and role-appropriate controls. The Board is not there yet.
+A Project page shows its details, the Board and the Members panel. The sign-in page's "Try the demo" button is still disabled until the Demo Session is built.
 
 ## Stack
 
-Next.js 16 (App Router, Server Components and Server Actions) on Turbopack, React 19, TypeScript, Supabase (Postgres and Auth), Vanilla Extract, Vitest, Playwright and axe-core, deployed on Netlify.
+Next.js 16 (App Router, Server Components and Server Actions) on Turbopack, React 19, TypeScript, Supabase (Postgres and Auth), Vanilla Extract, dnd-kit, Vitest, Playwright and axe-core, deployed on Netlify.
 
 ## Getting started
 
@@ -73,14 +76,14 @@ Next inlines `NEXT_PUBLIC_*` variables at build time, so to run a production bui
 
 ## Project layout
 
-| Path             | Holds                                                                                                          |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `app/`           | Routes, layouts and Server Actions. Signed-in routes are in the `(app)` group.                                 |
-| `lib/data/`      | The typed data layer, the only code that calls Supabase tables and RPCs.                                       |
-| `lib/`           | Pure logic with a unit test beside it (Overdue, input validation, avatars), and the Supabase client factories. |
-| `components/ui/` | The design system: theme contract, global styles and primitives.                                               |
-| `supabase/`      | Migrations and pgTAP policy tests.                                                                             |
-| `e2e/`           | Playwright specs.                                                                                              |
+| Path             | Holds                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`           | Routes, layouts and Server Actions. Signed-in routes are in the `(app)` group.                                                        |
+| `lib/data/`      | The typed data layer, the only code that calls Supabase tables and RPCs.                                                              |
+| `lib/`           | Pure logic with a unit test beside it (Overdue, ordering, Board moves, input validation, avatars), and the Supabase client factories. |
+| `components/ui/` | The design system: theme contract, global styles and primitives.                                                                      |
+| `supabase/`      | Migrations and pgTAP policy tests.                                                                                                    |
+| `e2e/`           | Playwright specs.                                                                                                                     |
 
 ## Documentation
 

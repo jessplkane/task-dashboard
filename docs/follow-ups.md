@@ -7,3 +7,5 @@ Features deliberately left out of the first version. None is needed for the demo
 - **"My tasks" view.** A cross-Project list of Tasks assigned to the signed-in User, grouped by Deadline, as a second section on the home screen. The first version's home screen is the Project list only.
 - **Board filters.** Filter a Board by Assignee and Priority.
 - **Realtime updates.** Members currently see each other's changes on refresh or window focus, with last-write-wins on concurrent edits.
+- **Position key rebalancing.** A Task's position key gains about one character for each Task inserted into the same gap, and nothing shortens them. Harmless at demo scale; a job that rewrites a column's keys with `generateNKeysBetween` would fix a long-lived Board.
+- **Counts on the home screen from the database.** `listProjects` sends one small row per open Task so the browser can count open and Overdue Tasks. A view or RPC returning counts and Deadlines would replace it if Boards grow large.
