@@ -40,7 +40,7 @@ Anonymous or demo behaviour (task 09), Supabase Auth configuration (task 03), an
 
 Status: **done**. `supabase db reset` applies all three migrations, `supabase test db` passes 66 of 66, and `lib/supabase/database.types.ts` is generated and type-checks. As a mutation check, I weakened the Project delete policy and dropped the Assignee constraint in the live database; the tests failed, and passed again after a reset.
 
-Local stack: `npx supabase start` (Docker Desktop; its `docker` binary is not on PATH by default, which the CLI does not need). Regenerate types after any migration with `npm run db:types`.
+Local stack: `npx supabase start` (needs Docker Desktop running). The Supabase CLI fails with "docker: command not found" unless Docker's binary is on PATH, and Docker Desktop does not put it there by default: run `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"` first. Regenerate types after any migration with `npm run db:types`.
 
 ### What exists
 

@@ -17,9 +17,9 @@ A portfolio demo: a multi-project task manager on Next.js 16, Supabase, Vanilla 
 
 Folder layout. The tree shows what exists; this is where new code goes.
 
-- **`app/`**: routes, layouts and Server Actions (`actions.ts` beside the route that uses them). Route-private UI goes in `app/<route>/_components/`. No Supabase calls here except through `lib/data/`.
+- **`app/`**: routes, layouts and Server Actions (`actions.ts` beside the route that uses them). Route-private UI goes in `app/<route>/_components/`. No Supabase calls here except through `lib/data/`. Signed-in routes live in the `app/(app)/` route group, whose layout supplies the header and `<main>`; `/sign-in` and `/showcase` sit outside it.
 - **`lib/data/`**: the typed data layer and the only code that calls Supabase tables or RPCs. Server Components, Server Actions and the optimistic reducer's callers import from here. `lib/supabase/` holds the client factories (browser and server).
-- **`lib/`**: pure logic (Overdue, ordering, optimistic reducer) with its unit test beside it as `*.test.ts`. Keep it free of React and Supabase imports so it stays testable under Vitest's node environment.
+- **`lib/`**: pure logic (Overdue in `lib/overdue.ts`, ordering, optimistic reducer) with its unit test beside it as `*.test.ts`. Keep it free of React and Supabase imports so it stays testable under Vitest's node environment.
 - **`components/`**: shared UI used by more than one route, including design-system primitives.
 - **Styles**: Vanilla Extract. A component's `*.css.ts` sits beside it. The theme contract is `components/ui/theme.css.ts` (`vars`); every style reads tokens from it and hard-codes no colour, size or duration. Primitives live in `components/ui/` as recipes with typed variants, and `/showcase` renders them all (see `lib/showcase.ts`).
 - **`supabase/`**: CLI config, `migrations/`, and pgTAP policy tests in `supabase/tests/`.
@@ -31,3 +31,6 @@ Tooling gotchas.
 - Linting is `eslint .` (flat config). `next lint` no longer exists in Next 16.
 - `npm run test:e2e` builds and serves the production build, so it needs `npx playwright install chromium` once.
 - Formatting is Prettier (`npm run format`). `eslint-config-prettier` turns off conflicting lint rules.
+- The Supabase CLI needs `docker` on PATH, and Docker Desktop does not add it: `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"` before `supabase start`, `status` or `db` commands.
+- `NEXT_PUBLIC_*` variables are inlined at build time, so to run the production build against the local Supabase stack, set them for `npm run build`, not only `next start`.
+- `npm run test:e2e` honours `PORT` (default 3000), and with `CI` set it refuses to reuse a server already on the port.

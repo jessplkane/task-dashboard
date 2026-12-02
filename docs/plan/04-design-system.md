@@ -37,17 +37,18 @@ Done. Typecheck, lint, Vitest (30 tests) and Playwright (24 tests) pass.
 
 All primitives are in `components/ui/`, each with its `*.css.ts` beside it. Import from the file (`components/ui/button`), not a barrel.
 
-| File                                                        | Provides                                                                                                                         |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `theme.css.ts`                                              | `vars`, the typed contract. Light values define its shape; `dark` must supply every `color` and `shadow` key or typecheck fails. |
-| `global.css.ts`                                             | Reset, base type, the global `:focus-visible` ring, the `prefers-reduced-motion` rule, and scroll lock under an open `dialog`.   |
-| `button.tsx`                                                | `Button` (`variant` primary, secondary, ghost, danger; `size` sm, md; `loading`) and `IconButton` (required `label`).            |
-| `text-input.tsx`, `textarea.tsx`, `select.tsx`, `field.tsx` | Each takes a required `label`, optional `hint` and `error`, and wires `aria-describedby` and `aria-invalid`. `Select` is native. |
-| `badge.tsx`                                                 | `tone` neutral, low, medium, high (Priority; neutral is None) and overdue.                                                       |
-| `avatar.tsx` with `lib/avatar.ts`                           | Initials and a stable tone from the display name. `decorative` hides it from assistive technology.                               |
-| `dialog.tsx`                                                | Controlled `<Dialog open onClose title description footer>` on native `<dialog>`.                                                |
-| `menu.tsx`                                                  | `<Menu label items iconOnly>` with data-driven `items` (`id`, `label`, `onSelect`, `disabled`, `destructive`).                   |
-| `toast.tsx`                                                 | `ToastProvider` (mounted in `app/layout.tsx`), `useToast().show({ message, tone })`, and the presentational `Toast`.             |
+| File                                                        | Provides                                                                                                                                                        |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme.css.ts`                                              | `vars`, the typed contract. Light values define its shape; `dark` must supply every `color` and `shadow` key or typecheck fails.                                |
+| `global.css.ts`                                             | Reset, base type, the global `:focus-visible` ring, the `prefers-reduced-motion` rule, and scroll lock under an open `dialog`.                                  |
+| `button.tsx`                                                | `Button` (`variant` primary, secondary, ghost, danger; `size` sm, md; `loading`) and `IconButton` (required `label`).                                           |
+| `text-input.tsx`, `textarea.tsx`, `select.tsx`, `field.tsx` | Each takes a required `label`, optional `hint` and `error`, and wires `aria-describedby` and `aria-invalid`. `Select` is native.                                |
+| `badge.tsx`                                                 | `tone` neutral, low, medium, high (Priority; neutral is None) and overdue.                                                                                      |
+| `avatar.tsx` with `lib/avatar.ts`                           | Initials and a stable tone from the display name. `decorative` hides it from assistive technology.                                                              |
+| `dialog.tsx`                                                | Controlled `<Dialog open onClose title description footer>` on native `<dialog>`, and `DialogActions` for buttons inside a form in the body (added in task 05). |
+| `menu.tsx`                                                  | `<Menu label items iconOnly>` with data-driven `items` (`id`, `label`, `onSelect`, `disabled`, `destructive`).                                                  |
+| `toast.tsx`                                                 | `ToastProvider` (mounted in `app/layout.tsx`), `useToast().show({ message, tone })`, and the presentational `Toast`.                                            |
+| `submit-button.tsx`                                         | `SubmitButton`: a `Button` for use inside a `<form action>` that shows busy while the action runs (added in task 05).                                           |
 
 - `/showcase` renders every primitive and variant. It is on in `next dev`, and in a production build only with `SHOWCASE=1` set for both build and server (`lib/showcase.ts`). Playwright sets it in `webServer.env`; Netlify does not, so the deployed site has no such page. Without the flag the proxy sends signed-out requests to sign-in as for any other path, and signed-in requests get a 404.
 - Themes follow `prefers-color-scheme` through a CSS media query, plus `viewport.colorScheme` in `app/layout.tsx`. No script, so no flash.
