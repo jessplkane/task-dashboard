@@ -76,3 +76,12 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
     </dialog>
   );
 }
+
+/**
+ * Right-aligned action buttons for a `<form>` inside the Dialog's body. The `footer` prop
+ * is outside the body, so a submit button there needs the `form` attribute and cannot read
+ * `useFormStatus`; put the buttons in the form with this instead.
+ */
+export function DialogActions({ children }: { children: ReactNode }) {
+  return <div className={styles.actions}>{children}</div>;
+}

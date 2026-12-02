@@ -52,3 +52,12 @@ export const footer = style({
   gap: vars.space.sm,
   padding: `0 ${vars.space.xl} ${vars.space.xl}`,
 });
+
+/** Buttons at the end of a form that sits inside the body, where `footer` cannot reach. */
+export const actions = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  gap: vars.space.sm,
+  marginTop: vars.space.lg,
+});
