@@ -29,3 +29,21 @@ export function keyBetween(before: string | null, after: string | null): string 
   }
   return generateKeyBetween(before, after);
 }
+
+/** Longest key accepted from a client. Keys grow about one character per insert into the same gap. */
+const MAX_KEY_LENGTH = 200;
+
+/**
+ * Whether `key` is an order key this module could have made. A Server Action checks the key a
+ * client sends with this, because `generateKeyBetween` throws on a malformed neighbour, so one
+ * bad key stored in a column would break every later move in it.
+ */
+export function isOrderKey(key: string): boolean {
+  if (key.length === 0 || key.length > MAX_KEY_LENGTH) return false;
+  try {
+    generateKeyBetween(key, null);
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -5,11 +5,20 @@ import { redirect } from 'next/navigation';
 import type { FormResult } from '../../../../lib/action-result';
 import { getProject } from '../../../../lib/data/projects';
 import { inviteMember, removeMember } from '../../../../lib/data/members';
-import { createTask, deleteTask, updateTask, type TaskResult } from '../../../../lib/data/tasks';
+import {
+  createTask,
+  deleteTask,
+  moveTask,
+  updateTask,
+  type TaskResult,
+} from '../../../../lib/data/tasks';
 import { getUser } from '../../../../lib/data/session';
 import { parseInviteEmail } from '../../../../lib/invite';
 import { isUuid } from '../../../../lib/is-uuid';
+import { isOrderKey } from '../../../../lib/ordering';
 import { parseTaskInput, type TaskField } from '../../../../lib/task-input';
+import { STATUS_VALUES } from '../../../../lib/task-options';
+import type { Status } from '../../../../lib/data/types';
 
 /** Server Actions are public endpoints: check the session here, not only in the page. */
 async function requireSignedIn() {
@@ -199,5 +208,37 @@ export async function deleteTaskAction(
 
   revalidatePath(`/projects/${projectId}`);
   revalidatePath('/');
+  return { ok: true };
+}
+
+/**
+ * Persists a move from the Board: the Status and the position key the browser worked out (see
+ * `planMove`). Any Member may move any Task. The key is checked, because a malformed one stored in
+ * a column would make every later move in it fail. The caller applied the move optimistically, so
+ * a failure here is what rolls it back.
+ */
+export async function moveTaskAction(
+  projectId: string,
+  taskId: string,
+  status: string,
+  position: string,
+): Promise<FormResult<never>> {
+  await requireSignedIn();
+  if (!isUuid(projectId) || !isUuid(taskId)) return { ok: false, error: TASK_GONE };
+  if (!(STATUS_VALUES as string[]).includes(status) || !isOrderKey(position)) {
+    return { ok: false, error: 'That is not a place on the board.' };
+  }
+
+  let moved = false;
+  try {
+    moved = await moveTask(projectId, taskId, status as Status, position);
+  } catch (error) {
+    console.error(error);
+    return { ok: false, error: 'Could not move the task. Try again.' };
+  }
+  if (!moved) return { ok: false, error: TASK_GONE };
+
+  revalidatePath(`/projects/${projectId}`);
+  revalidatePath('/'); // The open and Overdue counts depend on which Tasks are Done.
   return { ok: true };
 }

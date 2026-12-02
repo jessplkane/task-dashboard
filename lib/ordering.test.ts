@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { keyAfter, keyBefore, keyBetween } from './ordering';
+import { isOrderKey, keyAfter, keyBefore, keyBetween } from './ordering';
 
 const isSorted = (keys: string[]) => keys.every((key, i) => i === 0 || keys[i - 1]! < key);
 
@@ -84,5 +84,20 @@ describe('keyBetween', () => {
     const b = keyAfter(a);
     expect(() => keyBetween(a, a)).toThrow();
     expect(() => keyBetween(b, a)).toThrow();
+  });
+});
+
+describe('isOrderKey', () => {
+  test('accepts keys the module makes', () => {
+    const a = keyAfter(null);
+    expect(isOrderKey(a)).toBe(true);
+    expect(isOrderKey(keyBetween(a, keyAfter(a)))).toBe(true);
+    expect(isOrderKey(keyBefore(a))).toBe(true);
+  });
+
+  test('rejects blank, malformed and oversized keys', () => {
+    expect(isOrderKey('')).toBe(false);
+    expect(isOrderKey('not a key')).toBe(false);
+    expect(isOrderKey('a0'.padEnd(500, '1'))).toBe(false);
   });
 });

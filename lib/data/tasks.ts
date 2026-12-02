@@ -120,3 +120,25 @@ export async function deleteTask(projectId: string, taskId: string): Promise<boo
   if (error) throw new Error(`Could not delete the Task: ${error.message}`);
   return data.length > 0;
 }
+
+/**
+ * Writes a move: the Task's Status and position key. The key comes from the browser (see
+ * `planMove`), so the Server Action must have checked it. False when RLS matched no row: no such
+ * Task in this Project, or the caller is not a Member.
+ */
+export async function moveTask(
+  projectId: string,
+  taskId: string,
+  status: Status,
+  position: string,
+): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('tasks')
+    .update({ status, position })
+    .eq('id', taskId)
+    .eq('project_id', projectId)
+    .select('id');
+  if (error) throw new Error(`Could not move the Task: ${error.message}`);
+  return data.length > 0;
+}
