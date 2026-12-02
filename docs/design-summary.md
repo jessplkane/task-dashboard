@@ -23,7 +23,7 @@ A multi-project task manager, a simplified Trello/Linear, built as a portfolio p
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stack           | Next.js 16 (App Router, Server Components and Server Actions), Supabase, Vanilla Extract, hosted on Netlify.                                                                                                                                   |
 | Authorization   | Row-level security in Postgres is the single boundary. The UI hides controls, but the database enforces them.                                                                                                                                  |
-| Bundler         | Turbopack, via `unstable_turbopack: { mode: 'on' }`. Needs Node 22.12 or later. Builds and serves locally; not yet verified on Netlify.                                                                                                        |
+| Bundler         | Turbopack, via `unstable_turbopack: { mode: 'on' }`. Needs Node 22.12 or later. Builds, serves and deploys on Netlify (verified in task 01). The stable webpack build is the fallback if that regresses.                                       |
 | Headline skills | (1) Optimistic updates over a typed data layer. (2) Accessible drag-and-drop with a keyboard mode and a "Move to…" menu, fully usable on a phone. (3) A Vanilla Extract design system with light and dark themes following the system setting. |
 | Tests           | Database policy tests (pgTAP), unit tests (Overdue, ordering, optimistic reducer), and Playwright for the Demo Session as Member and as Owner.                                                                                                 |
 
@@ -36,7 +36,6 @@ A multi-project task manager, a simplified Trello/Linear, built as a portfolio p
 
 ## Risks
 
-- **Unverified**: the Turbopack and Vanilla Extract build on Netlify. It works locally. The fallback is the stable webpack build.
 - **Accepted**: exact-email Invite lets a signed-in Google User confirm whether an email has an account.
 - **Accepted**: anonymous sign-ins can be started by anyone. They're limited to 30 per hour per IP by default, and stale sandboxes get deleted on a schedule.
 

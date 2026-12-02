@@ -10,6 +10,10 @@ A multi-project task management app: Users create Projects, invite other Users t
 A person with an account. Can see only the Projects they are a Member of.
 _Avoid_: Account, team member, person
 
+**Profile**:
+A User's stored identity: a display name and an email address. A visitor in a Demo Session has no email, because they sign in anonymously. Created automatically the first time someone signs in. The display name comes from Google and falls back to the email's local part. A User can read only their own Profile and those of Users who share a Project with them.
+_Avoid_: Account, user record
+
 **Project**:
 A unit of collaborative work with a fixed set of Members and exactly one Board. The permission boundary: visibility and access are decided per Project.
 _Avoid_: Workspace, team, organisation
