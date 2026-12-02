@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-import * as styles from '../sign-in.css';
+import { Button } from '../../../components/ui/button';
 
 /**
  * Submit button for the Google sign-in form. Starting sign-in takes a moment (a server
@@ -13,9 +13,8 @@ export function GoogleSignInButton() {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" className={styles.button} disabled={pending} aria-busy={pending}>
-      {pending ? <span className={styles.spinner} aria-hidden="true" /> : null}
+    <Button type="submit" loading={pending}>
       {pending ? 'Redirecting to Google…' : 'Sign in with Google'}
-    </button>
+    </Button>
   );
 }

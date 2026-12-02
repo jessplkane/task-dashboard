@@ -21,7 +21,7 @@ Folder layout. The tree shows what exists; this is where new code goes.
 - **`lib/data/`**: the typed data layer and the only code that calls Supabase tables or RPCs. Server Components, Server Actions and the optimistic reducer's callers import from here. `lib/supabase/` holds the client factories (browser and server).
 - **`lib/`**: pure logic (Overdue, ordering, optimistic reducer) with its unit test beside it as `*.test.ts`. Keep it free of React and Supabase imports so it stays testable under Vitest's node environment.
 - **`components/`**: shared UI used by more than one route, including design-system primitives.
-- **Styles**: Vanilla Extract. A component's `*.css.ts` sits beside it. The global theme contract is `app/theme.css.ts` until the design system task moves it.
+- **Styles**: Vanilla Extract. A component's `*.css.ts` sits beside it. The theme contract is `components/ui/theme.css.ts` (`vars`); every style reads tokens from it and hard-codes no colour, size or duration. Primitives live in `components/ui/` as recipes with typed variants, and `/showcase` renders them all (see `lib/showcase.ts`).
 - **`supabase/`**: CLI config, `migrations/`, and pgTAP policy tests in `supabase/tests/`.
 - **`e2e/`**: Playwright specs (`*.spec.ts`). Vitest ignores this folder.
 

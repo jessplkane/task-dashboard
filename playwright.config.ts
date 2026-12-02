@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 3000;
+const port = Number(process.env.PORT ?? 3000);
 
 export default defineConfig({
   testDir: './e2e',
@@ -16,5 +16,7 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Turns on the design-system showcase route for build and server (see lib/showcase.ts).
+    env: { SHOWCASE: '1' },
   },
 });

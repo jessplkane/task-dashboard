@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from './database.types';
 import { supabasePublishableKey, supabaseUrl } from './env';
 import { safeNextPath } from '../safe-next-path';
+import { showcaseEnabled } from '../showcase';
 
 const PUBLIC_PATHS = ['/sign-in', '/auth/callback'];
 
@@ -33,7 +34,9 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
   const { pathname, search } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.includes(pathname);
+  // The design-system showcase has no data, so it needs no session (see `lib/showcase.ts`).
+  const isPublic =
+    PUBLIC_PATHS.includes(pathname) || (pathname === '/showcase' && showcaseEnabled());
 
   if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();

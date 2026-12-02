@@ -1,4 +1,5 @@
 import { signInWithGoogle } from './actions';
+import { Button } from '../../components/ui/button';
 import { GoogleSignInButton } from './_components/google-sign-in-button';
 import * as styles from './sign-in.css';
 
@@ -27,9 +28,9 @@ export default async function SignInPage({
         <GoogleSignInButton />
       </form>
       {/* Task 09 makes this start a Demo Session. */}
-      <button type="button" className={styles.button} disabled>
+      <Button variant="secondary" disabled>
         Try the demo (coming soon)
-      </button>
+      </Button>
     </main>
   );
 }
