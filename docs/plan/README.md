@@ -24,7 +24,7 @@ Status is `todo`, `in-progress`, `blocked` or `done`.
 | 03  | [Google sign-in and sessions](./03-auth.md)                        | 01, 02     | done   |
 | 04  | [Design system](./04-design-system.md)                             | 01         | done   |
 | 05  | [App shell and Projects](./05-app-shell-and-projects.md)           | 02, 03, 04 | done   |
-| 06  | [Members and Invite](./06-members-and-invite.md)                   | 05         | todo   |
+| 06  | [Members and Invite](./06-members-and-invite.md)                   | 05         | done   |
 | 07  | [Board and Tasks](./07-board-and-tasks.md)                         | 05         | todo   |
 | 08  | [Drag-and-drop and optimistic updates](./08-drag-and-drop.md)      | 07         | todo   |
 | 09  | [Demo Session](./09-demo-session.md)                               | 03, 06, 07 | todo   |

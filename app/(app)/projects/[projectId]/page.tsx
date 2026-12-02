@@ -1,23 +1,28 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Badge } from '../../../../components/ui/badge';
+import { listMembers } from '../../../../lib/data/members';
 import { getProject } from '../../../../lib/data/projects';
+import { getUser } from '../../../../lib/data/session';
 import { isUuid } from '../../../../lib/is-uuid';
 import { ProjectFormDialog } from '../../_components/project-form-dialog';
 import { DeleteProjectDialog } from './_components/delete-project-dialog';
+import { MembersPanel } from './_components/members-panel';
 import * as styles from './page.css';
 
 /**
- * A Project's page. For now it is the header with the Project's details and the controls the
- * viewer's role allows; the Board is added under it by the Board task. A Project the viewer
- * is not a Member of, or a malformed id, is a 404: RLS returns no row, so it looks the same
- * as a Project that does not exist.
+ * A Project's page: the header with the Project's details and the controls the viewer's role
+ * allows, then the Members panel; the Board is added under it by the Board task. A Project the
+ * viewer is not a Member of, or a malformed id, is a 404: RLS returns no row, so it looks the
+ * same as a Project that does not exist.
  */
 export default async function ProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   if (!isUuid(projectId)) notFound();
   const project = await getProject(projectId);
   if (!project) notFound();
+  const [user, members] = await Promise.all([getUser(), listMembers(projectId)]);
+  if (!user) notFound();
 
   return (
     <>
@@ -42,6 +47,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
           ) : null}
         </div>
       </header>
+      <MembersPanel
+        projectId={project.id}
+        members={members}
+        viewerId={user.id}
+        viewerIsOwner={project.isOwner}
+      />
     </>
   );
 }

@@ -6,7 +6,13 @@ import type { ButtonVariants } from '../../../components/ui/button.css';
 import { Dialog } from '../../../components/ui/dialog';
 
 type FormDialogProps = {
-  trigger: { label: string; variant?: ButtonVariants['variant'] };
+  trigger: {
+    label: string;
+    variant?: ButtonVariants['variant'];
+    size?: ButtonVariants['size'];
+    /** When the visible label is not enough alone, such as a "Remove" repeated down a list. */
+    ariaLabel?: string;
+  };
   title: string;
   description?: string;
   /** The form. It gets `close`, and is mounted afresh each time the dialog opens. */
@@ -27,6 +33,8 @@ export function FormDialog({ trigger, title, description, children }: FormDialog
     <>
       <Button
         variant={trigger.variant}
+        size={trigger.size}
+        aria-label={trigger.ariaLabel}
         onClick={() => {
           setOpened((count) => count + 1);
           setOpen(true);
