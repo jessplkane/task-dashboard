@@ -46,15 +46,26 @@ Status: **done**. Every Acceptance item was run and observed.
 
 The user pushed the three migrations to the hosted project with `npx supabase db push --remote`. The CLI refuses that in an agent run without the user's consent, so the user runs it. The profiles migration backfills a profile for every existing auth user, so the user's pre-existing Google account got one. The hosted project's Google provider, redirect URLs and the Netlify `NEXT_PUBLIC_SUPABASE_*` variables are set.
 
+### Hosted configuration
+
+Set by the user in the dashboards, not in the repo:
+
+- **Supabase project** `uqywbqhvyvncolyfyypx` ("task dashboard", marked production). `npm run dev` uses it through `.env.local`. pgTAP and the auth checks below use the local stack (`npx supabase start`), whose `site_url` is `http://127.0.0.1:3000`.
+- **Auth > URL Configuration:** Site URL `https://task-dshbrd.netlify.app/`. Redirect URLs `https://task-dshbrd.netlify.app/**` and `http://localhost:3000/**`. A `redirect_to` outside this list is silently replaced by the Site URL, and the browser then lands on the Site URL with `?code=` and no session. The `http://` variant of the Netlify URL is also rejected.
+- **Google provider** enabled in the dashboard with the OAuth client's ID and secret.
+- **Netlify** site `https://task-dshbrd.netlify.app/` builds the pushed `main` with no `netlify.toml`. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set in its environment. Netlify installs the Next.js runtime plugin itself at build time.
+
 ### What exists
 
 - `lib/supabase/`: `client.ts` (browser), `server.ts` (server, `server-only`), `proxy.ts` (session refresh and redirects), `env.ts` (throws if the two variables are missing).
-- `proxy.ts` at the root runs `updateSession` on every path except static assets. Next 16 renamed `middleware.ts` to `proxy.ts`. It refreshes the cookie and redirects early: signed out to `/sign-in?next=<path>`, signed in away from `/sign-in`. Public paths are `/sign-in` and `/auth/callback`.
+- `proxy.ts` at the root runs `updateSession` on every path except static assets. Next 16 renamed `middleware.ts` to `proxy.ts`. It refreshes the cookie and redirects early: signed out to `/sign-in?next=<path>`, signed in away from `/sign-in`. Public paths are `/sign-in` and `/auth/callback`. It checks the session with `getClaims()`, which verifies the token's signature locally. That is a UX shortcut, not the authorization boundary: pages and actions call `getUser()`, and RLS enforces access.
 - `lib/data/session.ts`: `getUser()` (calls `auth.getUser()`, never `getSession()`), `requireUser()`, `getOwnProfile()`, `signOut()`, `startGoogleSignIn()`, `exchangeCodeForSession()`. This is where Supabase auth calls live; `app/` calls these.
 - `lib/data/types.ts`: Row types for the four tables, plus `ProjectRole`, `Status`, `Priority`. Clients are typed with the generated `Database`.
 - `lib/safe-next-path.ts` (+ test): only same-origin paths are accepted as the post-sign-in destination.
 - `app/sign-in/` (page, action, styles, and `_components/google-sign-in-button.tsx`, which shows a pending state via `useFormStatus` and ignores a second click while the sign-in request is in flight), `app/auth/callback/route.ts`, `app/actions.ts` (sign out). `app/page.tsx` is a placeholder home that shows the profile's display name and a sign-out button; task 05 replaces it.
 - "Try the demo" is a disabled button; task 09 makes it work.
+- `lib/request-origin.ts` (+ test): `requestOrigin(headers)` is the origin the browser used, from `x-forwarded-host` and `x-forwarded-proto`. Use it for any redirect built in a Route Handler or action.
+- `lib/guard-redirect-query.ts` (+ test) and `components/strip-signed-in-param.tsx`: the Netlify query workaround described in Gotchas.
 
 ### Verified
 
@@ -65,7 +76,13 @@ The user pushed the three migrations to the hosted project with `npx supabase db
 - A signed-in fixture User sees their profile's `display_name`, read through RLS.
 - The session survives a refresh, `/sign-in` bounces to `/`, and sign out ends the session.
 
-The fixture User was created with the admin API and signed in by password, because the script cannot do a Google login. The OAuth redirect and callback exchange are therefore untested.
+The fixture User was created with the admin API and signed in by password, because the script cannot do a Google login. Afterwards the user confirmed real Google sign-in locally and on Netlify, and the callback's success branch was run with real PKCE codes (recipe below), so the OAuth redirect and code exchange are covered. No auth tests are committed: those scripts were throwaway, and the unit tests cover only `safeNextPath`, `requestOrigin` and `guardRedirectQuery` (21 tests in total). Task 10's Playwright suite should cover the sign-in redirects and sign-out.
+
+### Testing auth without Google
+
+- **A signed-in session:** create a User with the Auth admin API (`POST <API_URL>/auth/v1/admin/users` with the secret key from `npx supabase status -o env`, `email_confirm: true`, `user_metadata.full_name`). Sign in with `signInWithPassword` through `createServerClient` from `@supabase/ssr` and an in-memory cookie jar, then pass those cookies to Playwright with `context.addCookies`.
+- **A real PKCE code:** with the same client, call `signInWithOtp({ email, options: { emailRedirectTo: '<origin>/auth/callback' } })`. Read the magic link from the local mail server (`http://127.0.0.1:54324/api/v1/messages`), fetch it with `redirect: 'manual'`, and take `/auth/callback?code=...` from `Location`. Request that URL with the jar's cookies plus an `auth-next` cookie. The origin's host must match the local Site URL's host (`127.0.0.1`), or GoTrue falls back to the Site URL.
+- **Not reproducible locally:** Netlify's own redirect behaviour.
 
 ### Gotchas
 

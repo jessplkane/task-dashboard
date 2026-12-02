@@ -44,7 +44,7 @@ Local stack: `npx supabase start` (Docker Desktop; its `docker` binary is not on
 
 ### What exists
 
-- `supabase/migrations/…_profiles.sql`: `profiles` and the `on_auth_user_created` trigger.
+- `supabase/migrations/…_profiles.sql`: `profiles`, an idempotent `create_profile(p_id, p_email, p_meta)` function, the `on_auth_user_created` trigger that calls it, and a backfill that creates a profile for every auth user that exists when the migration runs (the trigger only sees new sign-ups). The three migrations are applied to the hosted project (`npx supabase db push --remote`, run by the user); `supabase test db` still runs only against the local stack.
 - `supabase/migrations/…_projects_and_members.sql`: `projects`, `members`, policy helpers, all RLS policies for those tables and for profiles, `create_project` and `invite_member`.
 - `supabase/migrations/…_tasks.sql`: the status and priority enums, `tasks`, and its policies.
 - `supabase/tests/database/policies.test.sql`: one file, one fixture, 66 assertions covering every Acceptance item.
