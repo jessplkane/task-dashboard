@@ -1,4 +1,5 @@
 import { signInWithGoogle } from './actions';
+import { GoogleSignInButton } from './_components/google-sign-in-button';
 import * as styles from './sign-in.css';
 
 const ERRORS: Record<string, string> = {
@@ -23,9 +24,7 @@ export default async function SignInPage({
       ) : null}
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={next ?? ''} />
-        <button type="submit" className={styles.button}>
-          Sign in with Google
-        </button>
+        <GoogleSignInButton />
       </form>
       {/* Task 09 makes this start a Demo Session. */}
       <button type="button" className={styles.button} disabled>

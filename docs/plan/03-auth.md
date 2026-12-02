@@ -53,7 +53,7 @@ The user pushed the three migrations to the hosted project with `npx supabase db
 - `lib/data/session.ts`: `getUser()` (calls `auth.getUser()`, never `getSession()`), `requireUser()`, `getOwnProfile()`, `signOut()`, `startGoogleSignIn()`, `exchangeCodeForSession()`. This is where Supabase auth calls live; `app/` calls these.
 - `lib/data/types.ts`: Row types for the four tables, plus `ProjectRole`, `Status`, `Priority`. Clients are typed with the generated `Database`.
 - `lib/safe-next-path.ts` (+ test): only same-origin paths are accepted as the post-sign-in destination.
-- `app/sign-in/` (page, action, styles), `app/auth/callback/route.ts`, `app/actions.ts` (sign out). `app/page.tsx` is a placeholder home that shows the profile's display name and a sign-out button; task 05 replaces it.
+- `app/sign-in/` (page, action, styles, and `_components/google-sign-in-button.tsx`, which shows a pending state via `useFormStatus` and ignores a second click while the sign-in request is in flight), `app/auth/callback/route.ts`, `app/actions.ts` (sign out). `app/page.tsx` is a placeholder home that shows the profile's display name and a sign-out button; task 05 replaces it.
 - "Try the demo" is a disabled button; task 09 makes it work.
 
 ### Verified
