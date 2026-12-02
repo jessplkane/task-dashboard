@@ -5,9 +5,11 @@ import { redirect } from 'next/navigation';
 import type { FormResult } from '../../../../lib/action-result';
 import { getProject } from '../../../../lib/data/projects';
 import { inviteMember, removeMember } from '../../../../lib/data/members';
+import { createTask, deleteTask, updateTask, type TaskResult } from '../../../../lib/data/tasks';
 import { getUser } from '../../../../lib/data/session';
 import { parseInviteEmail } from '../../../../lib/invite';
 import { isUuid } from '../../../../lib/is-uuid';
+import { parseTaskInput, type TaskField } from '../../../../lib/task-input';
 
 /** Server Actions are public endpoints: check the session here, not only in the page. */
 async function requireSignedIn() {
@@ -80,6 +82,120 @@ export async function removeMemberAction(
     return { ok: false, error: 'Could not remove the member. Try again.' };
   }
   if (!removed) return { ok: false, error: 'That user is no longer a member of this project.' };
+
+  revalidatePath(`/projects/${projectId}`);
+  revalidatePath('/');
+  return { ok: true };
+}
+
+const TASK_GONE = 'This task no longer exists, or you are not a Member of this project.';
+
+/** Reads the form's text fields, so a failure can hand them back (see `FormResult`). */
+function taskValues(formData: FormData): Record<TaskField, string> {
+  const text = (key: string) => {
+    const value = formData.get(key);
+    return typeof value === 'string' ? value : '';
+  };
+  return {
+    title: text('title'),
+    description: text('description'),
+    status: text('status'),
+    priority: text('priority'),
+    deadline: text('deadline'),
+    assigneeId: text('assigneeId'),
+  };
+}
+
+/** The form result for a failed Task write, in the words the Task form shows. */
+function taskFailure(
+  result: Extract<TaskResult, { ok: false }>,
+  values: Record<TaskField, string>,
+): FormResult<TaskField> {
+  switch (result.reason) {
+    case 'assignee-not-member':
+      return {
+        ok: false,
+        fieldErrors: { assigneeId: 'Choose a member of this project.' },
+        values,
+      };
+    case 'not-a-member':
+    case 'not-found':
+      return { ok: false, error: TASK_GONE, values };
+  }
+}
+
+/**
+ * Bind the Project's id first. A new Task always goes to the bottom of To do, so the form has
+ * no Status field and the one parsed here is fixed.
+ */
+export async function createTaskAction(
+  projectId: string,
+  _previous: unknown,
+  formData: FormData,
+): Promise<FormResult<TaskField>> {
+  await requireSignedIn();
+  const values = { ...taskValues(formData), status: 'todo' };
+  const parsed = parseTaskInput(values);
+  if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors, values };
+  if (!isUuid(projectId)) return { ok: false, error: GONE, values };
+
+  let result;
+  try {
+    result = await createTask(projectId, parsed.value);
+  } catch (error) {
+    console.error(error);
+    return { ok: false, error: 'Could not create the task. Try again.', values };
+  }
+  if (!result.ok) return taskFailure(result, values);
+
+  revalidatePath(`/projects/${projectId}`);
+  revalidatePath('/');
+  return { ok: true };
+}
+
+/** Bind the Project's id and then the Task's: `updateTaskAction.bind(null, projectId, task.id)`. */
+export async function updateTaskAction(
+  projectId: string,
+  taskId: string,
+  _previous: unknown,
+  formData: FormData,
+): Promise<FormResult<TaskField>> {
+  await requireSignedIn();
+  const values = taskValues(formData);
+  const parsed = parseTaskInput(values);
+  if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors, values };
+  if (!isUuid(projectId) || !isUuid(taskId)) return { ok: false, error: TASK_GONE, values };
+
+  let result;
+  try {
+    result = await updateTask(projectId, taskId, parsed.value);
+  } catch (error) {
+    console.error(error);
+    return { ok: false, error: 'Could not save the task. Try again.', values };
+  }
+  if (!result.ok) return taskFailure(result, values);
+
+  revalidatePath(`/projects/${projectId}`);
+  revalidatePath('/');
+  return { ok: true };
+}
+
+/** Call with the Project's id and the Task's. Any Member may delete; RLS refuses anyone else. */
+export async function deleteTaskAction(
+  projectId: string,
+  taskId: string,
+): Promise<FormResult<never>> {
+  await requireSignedIn();
+  if (!isUuid(projectId) || !isUuid(taskId)) return { ok: false, error: TASK_GONE };
+
+  let deleted = false;
+  try {
+    deleted = await deleteTask(projectId, taskId);
+  } catch (error) {
+    console.error(error);
+    return { ok: false, error: 'Could not delete the task. Try again.' };
+  }
+  if (!deleted) return { ok: false, error: TASK_GONE };
 
   revalidatePath(`/projects/${projectId}`);
   revalidatePath('/');
