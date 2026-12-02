@@ -37,12 +37,14 @@ Magic link and email-and-password (dropped in the design). Anonymous sign-in (ta
 
 ## Handoff
 
-Status: **in-progress**. The code is done and the session flow is verified against the local Supabase stack. Google sign-in works locally against the hosted project (the user signed in and landed on the app), but it showed the display name as "unknown": the hosted project has no schema yet, so no profile row can exist. Remaining:
+Status: **done**. Every Acceptance item was run and observed.
 
-1. Push the schema to the hosted project: `npx supabase db push --remote`. The CLI refuses to do this in an agent run without the user's consent (`HostedMutationConsentRequiredError`), so the user runs it, or confirms it for the agent. A dry run lists exactly the three migrations. The profiles migration backfills a profile for every existing auth user, so users who signed in before the push get one.
-2. Add `http://localhost:3000/**` and `https://task-dshbrd.netlify.app/**` to Auth > URL Configuration > Redirect URLs, and set the Site URL to the Netlify URL (Google is already enabled on the hosted project).
-3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Netlify environment, then redeploy from the pushed commit.
-4. Confirm after step 1 that the home page shows the Google display name, then run the Acceptance checks on Netlify and set the task to `done`.
+- **Google sign-in locally:** the user signed in with Google on `npm run dev` against the hosted project and landed on the app with their Google display name shown.
+- **Google sign-in on Netlify:** the user confirmed the same on https://task-dshbrd.netlify.app/.
+- **Signed-out redirect, refresh and sign-out:** a throwaway Playwright script against the production build and the local stack passed 13 checks (see Verified). An unauthenticated request to the deployed home page returns 307 to `/sign-in`.
+- **RLS query:** a signed-in User's profile read returns their row through RLS. An unauthenticated REST request to `profiles`, `projects`, `members` and `tasks` on the hosted project returns `42501` permission denied.
+
+The user pushed the three migrations to the hosted project with `npx supabase db push --remote`. The CLI refuses that in an agent run without the user's consent, so the user runs it. The profiles migration backfills a profile for every existing auth user, so the user's pre-existing Google account got one. The hosted project's Google provider, redirect URLs and the Netlify `NEXT_PUBLIC_SUPABASE_*` variables are set.
 
 ### What exists
 
@@ -73,3 +75,5 @@ The fixture User was created with the admin API and signed in by password, becau
 - The Google client ID and secret are not app variables. They live in the Supabase dashboard, so they are removed from `.env.example`. They can also be removed from `.env.local`.
 - The Supabase JS client is bundled for the browser, but nothing uses it yet; `createClient` in `lib/supabase/client.ts` is for later tasks.
 - `next dev` returns 500 on Node 27.0.0-alpha: Next's dev runtime calls `req.headers.hasOwnProperty(...)`, and that Node version gives `req.headers` a null prototype (`headers.hasOwnProperty is not a function`). Node 22.12 or later, and 26, work. `next start` is not affected. Nodes 20.10 and 22.7 are below the pinned minimum.
+- **Open: on Netlify, sign-in lands on `/?code=<code>`.** Sign-in works and the name shows, but the browser's Network log shows `/auth/callback?code=X` returning a 307 whose `Location` is `/?code=X`. The code is single-use PKCE and already spent, so it is untidy rather than unsafe. It is not reproducible locally: not with `next start`, and not through the Netlify Next.js plugin (v5.16.10) and CLI with a Google-sized chunked session and production-style forwarded headers. The hosted redirect allow-list is correct (checked through `/auth/v1/verify`), the deployed route file matches the repo, and `new URL(next, origin)` cannot carry a query. A temporary `x-auth-debug` response header on the callback's success redirect shows the URL the function saw, the `next` cookie and the target it built. Read it on the next Netlify sign-in, find the cause, then remove the header from `app/auth/callback/route.ts`.
+- `request.url` in a Route Handler is the server's own origin, not the visitor's (`localhost` when the request came in on `127.0.0.1`). Build redirects from `requestOrigin(await headers())` in `lib/request-origin.ts`, as the sign-in action and the callback do.
