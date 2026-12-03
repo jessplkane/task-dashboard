@@ -37,15 +37,11 @@ New features. Everything found that isn't a defect goes in `docs/follow-ups.md`.
 
 ## Handoff
 
-Status: **blocked** on one item only the user can do: confirming Google sign-in on the deployed site. Everything else is done and observed.
+Status: **done**. Every Acceptance item was run and observed. The user confirmed Google sign-in on the deployed site.
 
 ### Deployed run
 
 Anonymous sign-ins were turned on for the hosted project after the first attempt. Then `GET <hosted>/auth/v1/settings` reported `anonymous_users: true`, and the suite passed against https://task-dshbrd.netlify.app/: **54 tests, 0 failures** (`auth`, `a11y`, `demo-member`, `demo-owner` and `board` specs; the design-system showcase is not deployed, so its spec is not part of that run). That shows the hosted migration, anonymous sign-in, the secret key and IP forwarding all work well enough for a Demo Session to start, be seeded and be driven end to end, including hand-crafted requests the hosted database refuses.
-
-### Still to do
-
-- The user signs in with Google on the deployed site and confirms it lands on the app. Then set this task to `done`.
 
 ### Verified locally
 
