@@ -20,7 +20,7 @@ Authorization is row-level security in Postgres, not checks in application code:
 - **Moving Tasks** by pointer, by keyboard, or from a "Move to…" menu. A move shows at once and rolls back if the server refuses it.
 - **Demo Session.** "Try the demo" gives any visitor a private, freshly seeded Project in which they choose to be Owner or Member. Invite in a Demo Session finds only four sample teammates, and sandboxes are deleted after a day.
 
-The design and why are in [`docs/design-summary.md`](docs/design-summary.md). [`docs/plan/README.md`](docs/plan/README.md) holds the task plan the build followed, and every task is done.
+The design and why are in [`docs/design-summary.md`](docs/design-summary.md).
 
 ## Stack
 
@@ -127,5 +127,4 @@ Features left out on purpose are in [`docs/follow-ups.md`](docs/follow-ups.md).
 
 - [`CONTEXT.md`](CONTEXT.md): the glossary. Code, SQL and UI copy use these terms (Project, Member, Owner, Task, Status, Overdue and so on).
 - [`docs/design-summary.md`](docs/design-summary.md): the settled design and why. Decision records are in [`docs/adr/`](docs/adr/), and deferred scope is in [`docs/follow-ups.md`](docs/follow-ups.md).
-- [`docs/plan/`](docs/plan/README.md): the task plan, with each task's scope, acceptance criteria and handoff notes.
 - [`AGENTS.md`](AGENTS.md): conventions and tooling gotchas for anyone, human or agent, working in the repo.

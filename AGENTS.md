@@ -2,9 +2,9 @@
 
 A portfolio demo: a multi-project task manager on Next.js 16, Supabase, Vanilla Extract and Netlify.
 
-## Resume
+## Status
 
-**Resume** from `docs/plan/README.md`: it holds the session protocol, the task index and each task's status. Work one task per session.
+The build is complete and deployed. New work starts from `docs/follow-ups.md` (deferred scope) or a user request. The decisions behind the design are in `docs/design-summary.md` and `docs/adr/`; the task-by-task build log was removed once it was done, and `git log` has it.
 
 ## Reference
 
@@ -23,7 +23,7 @@ Folder layout. The tree shows what exists; this is where new code goes.
 - **`components/`**: shared UI used by more than one route, including design-system primitives.
 - **Styles**: Vanilla Extract. A component's `*.css.ts` sits beside it. The theme contract is `components/ui/theme.css.ts` (`vars`); every style reads tokens from it and hard-codes no colour, size or duration. Primitives live in `components/ui/` as recipes with typed variants, and `/showcase` renders them all (see `lib/showcase.ts`).
 - **`supabase/`**: CLI config, `migrations/`, and pgTAP policy tests in `supabase/tests/`.
-- **`e2e/`**: Playwright specs (`*.spec.ts`). Vitest ignores this folder.
+- **`e2e/`**: Playwright specs (`*.spec.ts`) and their helpers. Vitest ignores this folder. Every spec signs in through "Try the demo", so none needs Google. They run against the local stack by default, or a deployed site with `E2E_BASE_URL` (see README, "Tests").
 
 Tooling gotchas.
 
@@ -33,5 +33,26 @@ Tooling gotchas.
 - Formatting is Prettier (`npm run format`). `eslint-config-prettier` turns off conflicting lint rules.
 - The Supabase CLI needs `docker` on PATH, and Docker Desktop does not add it: `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"` before `supabase start`, `status` or `db` commands.
 - `NEXT_PUBLIC_*` variables are inlined at build time, so to run the production build against the local Supabase stack, set them for `npm run build`, not only `next start`.
-- `npm run test:e2e` honours `PORT` (default 3000), and with `CI` set it refuses to reuse a server already on the port.
+- `npm run test:e2e` honours `PORT` (default 3000). With `CI` set it refuses to reuse a server already on the port and retries failures, which hides flakiness: run with `CI=` to see it.
 - Vanilla Extract rejects child selectors such as `& > *` in `selectors`; use `globalStyle` for them. A `'use server'` file can export only async functions, so share constants from another file.
+- A Server Component cannot pass a function to a Client Component (`Menu` `items`, `Toast` `onDismiss`, `FormDialog`'s render-prop child). Build those in a Client Component. `Dialog` must stay mounted and be driven by `open`, or the browser loses its focus return.
+- In this Next version `error.tsx` receives `retry`, not `reset`. The Project page returns 200 with the not-found UI, because `loading.tsx` streams and Next keeps the status once streaming has started.
+- Playwright: a test that presses keys right after `goto` can run before hydration, so wait for `networkidle`. `isVisible()` does not wait, and `loading.tsx` shows first, so use `waitFor` after a navigation. Next's route announcer is an empty `role="alert"` on every page.
+- Local Supabase: `supabase start` pins PostgREST from `supabase/.temp/rest-version`, written by `supabase link`. If it names an image that is not published, the start fails pulling it; put a tag you have locally in that untracked file. Changing `supabase/config.toml` needs `supabase stop` and `start`.
+
+Auth and deploy gotchas.
+
+- **Netlify copies the request's query onto a redirect whose `Location` has none**, which put the one-time OAuth `code` in the address bar. `guardRedirectQuery` (`lib/guard-redirect-query.ts`) adds the documented dummy query string. It cannot be reproduced locally.
+- Build redirects in actions and Route Handlers from `requestOrigin(await headers())`, not `request.url`, which is the server's own origin. Supabase rejects any `redirectTo` that is not in its allow-list, silently falling back to the Site URL.
+- The post-sign-in destination travels in the `auth-next` cookie, not the OAuth redirect URL, because a query string can stop an allow-list entry matching. Use `getUser()`, never `getSession()`, to read the signed-in User; the proxy's `getClaims()` check is a UX shortcut, not the boundary.
+- The Google client ID and secret live in the Supabase dashboard, not in app variables.
+- `SUPABASE_SECRET_KEY` bypasses RLS and is used for the anonymous sign-in only ([ADR 0003](docs/adr/0003-demo-session-sandbox-and-personas.md)). Never use it for data.
+
+Database notes.
+
+- Clients cannot insert into `projects` or `members`. Writes go through the `create_project` and `invite_member` functions, which keep "exactly one Owner" true. Removing a Member is a plain delete, allowed for the Owner only.
+- `invite_member` errors by SQLSTATE: `42501` not a Member, `TD001` no such user, `TD002` already a Member. The Demo Session's `start_demo_session` adds `TD003` (sandbox already started). Assignee not a Member is `23503`.
+- Column privileges are part of the policy: Members update only a Project's `name` and `description`; a Task's `project_id` and `created_by` are fixed after insert. The Assignee must be a Member through a composite foreign key that sets `assignee_id` null when the Member is removed.
+- `tasks.position` is `text collate "C"` (fractional-indexing keys sort bytewise) and is not unique: order by `position`, then `id`. Seed keys in SQL by hand only when `lib/ordering.ts` cannot be called, and use values it would produce.
+- `created_by` defaults to `auth.uid()` and a policy requires it to match on insert; a `security definer` function inserting Tasks for someone else sets it explicitly.
+- After a migration, run `npm run db:types`. pgTAP tests (`npm run db:test`) run in a transaction where `now()` is fixed, so a test that needs a row to be older must backdate it.
