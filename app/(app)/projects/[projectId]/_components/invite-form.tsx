@@ -11,9 +11,16 @@ import * as styles from './members-panel.css';
 /**
  * Any Member may invite. The User is found by their exact email: there is no search, so the
  * form cannot be used to browse other Users. "No such user" and "already a Member" are
- * separate messages on the field.
+ * separate messages on the field. In a Demo Session `demoHint` is the address of a sample
+ * teammate who can be invited, since no other address will be found.
  */
-export function InviteForm({ projectId }: { projectId: string }) {
+export function InviteForm({
+  projectId,
+  demoHint,
+}: {
+  projectId: string;
+  demoHint: string | null;
+}) {
   const [state, formAction] = useActionState<FormState<'email'>, FormData>(
     inviteMemberAction.bind(null, projectId),
     null,
@@ -29,7 +36,11 @@ export function InviteForm({ projectId }: { projectId: string }) {
         name="email"
         type="email"
         autoComplete="off"
-        hint="They must already have an account."
+        hint={
+          demoHint
+            ? `In the demo, only the sample teammates can be invited. Try ${demoHint}.`
+            : 'They must already have an account.'
+        }
         defaultValue={failed?.values?.email ?? ''}
         error={failed?.fieldErrors?.email}
       />

@@ -31,8 +31,12 @@ Adding an existing User to a Project as a Member, found by exact email address. 
 _Avoid_: Invitation (as a stored thing), request, join
 
 **Demo Session**:
-A visitor's throwaway sandbox, started from "Try the demo", in which they choose to be Owner or Member of a freshly seeded Project that no other visitor shares.
+A visitor's throwaway sandbox, started from "Try the demo", in which they choose to be Owner or Member of a freshly seeded Project that no other visitor shares. The visitor signs in anonymously, and the sandbox is deleted a day after it starts. Invite in a Demo Session finds only the Personas.
 _Avoid_: Guest mode, trial, demo account
+
+**Persona**:
+One of four fixed sample Users that every Demo Session's Project is populated with. Three are Members of each sandbox and one is not, and the Invite form suggests that one. A Persona has a Profile and an email address ending `@demo.invalid`, but nobody can sign in as one. When the visitor chooses Member, the first Persona is the Owner.
+_Avoid_: Demo user, bot, fake user
 
 ### Work
 

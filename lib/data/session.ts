@@ -1,6 +1,8 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import type { DemoRole } from '../demo';
+import { createForwardedAuthClient } from '../supabase/forwarded';
 import { createClient } from '../supabase/server';
 import type { Profile } from './types';
 
@@ -50,4 +52,31 @@ export async function exchangeCodeForSession(code: string): Promise<boolean> {
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   return !error;
+}
+
+/**
+ * Starts a Demo Session: signs the visitor in anonymously, then seeds their sandbox Project.
+ * Returns the Project's id, or null if either step failed. A visitor who is signed in but
+ * has no sandbox is signed out again, so the next attempt starts clean.
+ *
+ * `clientIp` is the visitor's address, forwarded so Supabase's per-IP limit on anonymous
+ * sign-ins counts the visitor and not Netlify's server (see `createForwardedAuthClient`).
+ */
+export async function startDemoSession(
+  role: DemoRole,
+  clientIp: string | null,
+): Promise<string | null> {
+  const forwarded = await createForwardedAuthClient(clientIp);
+  const { error: signInError } = await forwarded.auth.signInAnonymously();
+  if (signInError) return null;
+
+  // The seeding call runs as the new User through the ordinary client, which reads the
+  // session cookie the sign-in just set.
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('start_demo_session', { p_role: role });
+  if (error) {
+    await supabase.auth.signOut();
+    return null;
+  }
+  return data.id;
 }

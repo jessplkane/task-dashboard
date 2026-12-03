@@ -10,13 +10,15 @@ type Props = {
   members: ProjectMember[];
   viewerId: string;
   viewerIsOwner: boolean;
+  /** A sample teammate to suggest inviting, in a Demo Session. Null otherwise. */
+  demoHint: string | null;
 };
 
 /**
  * Who is in the Project, and the Invite form. Every Member sees the list and can invite; only
  * the Owner gets a Remove control, and not on their own row. The Owner row is never removable.
  */
-export function MembersPanel({ projectId, members, viewerId, viewerIsOwner }: Props) {
+export function MembersPanel({ projectId, members, viewerId, viewerIsOwner, demoHint }: Props) {
   return (
     <section aria-labelledby="members-heading" className={styles.panel}>
       <div className={styles.heading}>
@@ -44,7 +46,7 @@ export function MembersPanel({ projectId, members, viewerId, viewerIsOwner }: Pr
           </li>
         ))}
       </ul>
-      <InviteForm projectId={projectId} />
+      <InviteForm projectId={projectId} demoHint={demoHint} />
     </section>
   );
 }

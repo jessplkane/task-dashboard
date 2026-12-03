@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Badge } from '../../../../components/ui/badge';
-import { listMembers } from '../../../../lib/data/members';
+import { getDemoInviteHint, listMembers } from '../../../../lib/data/members';
 import { listTasks } from '../../../../lib/data/tasks';
 import { getProject } from '../../../../lib/data/projects';
 import { getUser } from '../../../../lib/data/session';
@@ -29,6 +29,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
     listTasks(projectId),
   ]);
   if (!user) notFound();
+  // Only a visitor in a Demo Session (an anonymous sign-in) has a hint to show.
+  const demoHint = user.is_anonymous ? await getDemoInviteHint(projectId) : null;
 
   return (
     <>
@@ -59,6 +61,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
         members={members}
         viewerId={user.id}
         viewerIsOwner={project.isOwner}
+        demoHint={demoHint}
       />
     </>
   );

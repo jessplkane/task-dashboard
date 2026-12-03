@@ -64,3 +64,15 @@ export async function removeMember(projectId: string, userId: string): Promise<b
   if (error) throw new Error(`Could not remove the Member: ${error.message}`);
   return data.length > 0;
 }
+
+/**
+ * The email of a sample teammate the Invite form can suggest to a visitor in a Demo Session,
+ * or null when there is none: the viewer is not in a Demo Session, or every teammate is
+ * already a Member.
+ */
+export async function getDemoInviteHint(projectId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('demo_invite_hint', { p_project_id: projectId });
+  if (error) throw new Error(`Could not read the Invite hint: ${error.message}`);
+  return data;
+}
