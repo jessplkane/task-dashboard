@@ -93,7 +93,7 @@ Three layers, each testing what it is best placed to prove.
 - **Vitest** (`npm test`) tests the pure logic in `lib/`: Overdue, position keys, the Board's move reducer, input validation.
 - **Playwright** (`npm run test:e2e`, in `e2e/`) drives the real app in a browser, always through a Demo Session, so it needs no Google credentials. Where something is forbidden it checks that the control is hidden **and** that a hand-crafted request is refused by the database. Specs cover sign-in redirects and sign-out, the Demo Session as Member and as Owner (Invite, Assignee, Task edits, pointer, keyboard and menu moves, rollback of a refused move, deleting a Project), isolation between two simultaneous sessions, and axe accessibility checks of the sign-in page, Project list and Board in light and dark themes, beside the design-system showcase's own.
 
-By default Playwright builds the app and runs it against the local Supabase stack (`npx supabase start`), whose standard keys are the defaults in `e2e/env.ts`. To run it against a deployed site instead (the design-system showcase is not deployed, so name the other specs):
+By default Playwright builds the app and runs it against the local Supabase stack (`npx supabase start`), whose URL and keys `e2e/env.ts` reads from `npx supabase status -o env`. To run it against a deployed site instead (the design-system showcase is not deployed, so name the other specs):
 
 ```sh
 E2E_BASE_URL=https://your-site.example \
