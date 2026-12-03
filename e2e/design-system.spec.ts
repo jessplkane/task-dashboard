@@ -1,13 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-
-const SCHEMES = ['light', 'dark'] as const;
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-
-async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
-}
+import { expectNoViolations, SCHEMES } from './axe';
 
 /** Opens the showcase and waits for hydration, so key handlers exist before a test presses keys. */
 async function openShowcase(page: Page) {

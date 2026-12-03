@@ -38,6 +38,10 @@ begin
 end;
 $$;
 
+-- The test counts sandboxes, so it starts from none: a local database that has served Demo Sessions
+-- (a Playwright run, say) holds some. This is undone with the rest of the transaction.
+do $$ begin perform public.cleanup_demo_sessions(interval '-1 day'); end $$;
+
 insert into auth.users (id, email, is_anonymous, created_at) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'real@example.com', false, now()),
   ('aaaaaaaa-0000-0000-0000-000000000002', 'dan@example.com', false, now()),

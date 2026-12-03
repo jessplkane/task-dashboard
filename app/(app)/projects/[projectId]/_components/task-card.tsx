@@ -90,6 +90,7 @@ export function TaskCard({ projectId, task, assigneeName, members, onMove }: Pro
       <div className={styles.cardFooter}>
         <Menu
           label={`Move ${task.title} to`}
+          triggerLabel={`Move to… ${task.title}`}
           size="sm"
           items={STATUSES.map(({ value, label }) => ({
             id: value,

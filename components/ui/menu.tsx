@@ -20,6 +20,11 @@ type MenuProps = {
   items: MenuItem[];
   /** The trigger's content: text, or an icon when `iconOnly`. */
   children: ReactNode;
+  /**
+   * The accessible name of a text trigger, for when its text alone is ambiguous, as with a
+   * "Move to…" button on every card. It must begin with the visible text.
+   */
+  triggerLabel?: string;
   iconOnly?: boolean;
   variant?: ButtonVariants['variant'];
   size?: ButtonVariants['size'];
@@ -36,7 +41,15 @@ type MenuProps = {
  *   closes and returns focus to the trigger, Tab closes and moves on, and choosing an
  *   item runs it, closes the menu and returns focus to the trigger.
  */
-export function Menu({ label, items, children, iconOnly = false, variant, size }: MenuProps) {
+export function Menu({
+  label,
+  triggerLabel,
+  items,
+  children,
+  iconOnly = false,
+  variant,
+  size,
+}: MenuProps) {
   const menuId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -146,7 +159,12 @@ export function Menu({ label, items, children, iconOnly = false, variant, size }
           {children}
         </IconButton>
       ) : (
-        <Button variant={variant ?? 'secondary'} size={size} {...triggerProps}>
+        <Button
+          variant={variant ?? 'secondary'}
+          size={size}
+          aria-label={triggerLabel}
+          {...triggerProps}
+        >
           {children}
         </Button>
       )}

@@ -19,13 +19,14 @@ A multi-project task manager, a simplified Trello/Linear, built as a portfolio p
 
 ## Technical
 
-| Area            | Decision                                                                                                                                                                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stack           | Next.js 16 (App Router, Server Components and Server Actions), Supabase, Vanilla Extract, hosted on Netlify.                                                                                                                                   |
-| Authorization   | Row-level security in Postgres is the single boundary. The UI hides controls, but the database enforces them.                                                                                                                                  |
-| Bundler         | Turbopack, via `unstable_turbopack: { mode: 'on' }`. Needs Node 22.12 or later. Builds, serves and deploys on Netlify (verified in task 01). The stable webpack build is the fallback if that regresses.                                       |
-| Headline skills | (1) Optimistic updates over a typed data layer. (2) Accessible drag-and-drop with a keyboard mode and a "Move to…" menu, fully usable on a phone. (3) A Vanilla Extract design system with light and dark themes following the system setting. |
-| Tests           | Database policy tests (pgTAP), unit tests (Overdue, ordering, optimistic reducer), and Playwright for the Demo Session as Member and as Owner.                                                                                                 |
+| Area            | Decision                                                                                                                                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack           | Next.js 16 (App Router, Server Components and Server Actions), Supabase, Vanilla Extract, hosted on Netlify.                                                                                                                                                              |
+| Authorization   | Row-level security in Postgres is the single boundary. The UI hides controls, but the database enforces them.                                                                                                                                                             |
+| Demo Session IP | Anonymous sign-ins are limited per IP, so the server forwards the visitor's IP in `Sb-Forwarded-For`. Supabase honours that only on a request made with a secret API key, so a server-only `SUPABASE_SECRET_KEY` exists, used for that one sign-in call and nothing else. |
+| Bundler         | Turbopack, via `unstable_turbopack: { mode: 'on' }`. Needs Node 22.12 or later. Builds, serves and deploys on Netlify (verified in task 01). The stable webpack build is the fallback if that regresses.                                                                  |
+| Headline skills | (1) Optimistic updates over a typed data layer. (2) Accessible drag-and-drop with a keyboard mode and a "Move to…" menu, fully usable on a phone. (3) A Vanilla Extract design system with light and dark themes following the system setting.                            |
+| Tests           | Database policy tests (pgTAP), unit tests (Overdue, ordering, optimistic reducer), and Playwright for the Demo Session as Member and as Owner.                                                                                                                            |
 
 ## Related docs
 
