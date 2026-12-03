@@ -37,15 +37,15 @@ New features. Everything found that isn't a defect goes in `docs/follow-ups.md`.
 
 ## Handoff
 
-Status: **blocked** on the hosted Supabase project, which still has anonymous sign-ins turned off. Everything that can be done and observed locally is done.
+Status: **blocked** on one item only the user can do: confirming Google sign-in on the deployed site. Everything else is done and observed.
 
-### Blocked: what is missing
+### Deployed run
 
-- `GET <hosted>/auth/v1/settings` returns `external.anonymous_users: false`, and `POST /auth/v1/signup` with `{}` returns `anonymous_provider_disabled`. So "Try the demo" on https://task-dshbrd.netlify.app/ redirects to `/sign-in?error=demo`. Task 09's step 2 (Authentication > Sign In / Providers > **Allow anonymous sign-ins**) is not in effect on the project in `.env.local` (`uqywbq…`).
-- Not checked, because the sign-in fails first: whether the task 09 migration is on the hosted database, whether IP Address Forwarding is on, and whether `SUPABASE_SECRET_KEY` is set on Netlify. The deployed run below stopped at the first of these.
-- Still to do once it is fixed: run the suite against the deployed URL (command below), and the user confirms Google sign-in on the deployed site. Then set this task to `done`.
+Anonymous sign-ins were turned on for the hosted project after the first attempt. Then `GET <hosted>/auth/v1/settings` reported `anonymous_users: true`, and the suite passed against https://task-dshbrd.netlify.app/: **54 tests, 0 failures** (`auth`, `a11y`, `demo-member`, `demo-owner` and `board` specs; the design-system showcase is not deployed, so its spec is not part of that run). That shows the hosted migration, anonymous sign-in, the secret key and IP forwarding all work well enough for a Demo Session to start, be seeded and be driven end to end, including hand-crafted requests the hosted database refuses.
 
-Against the deployed URL, the 12 tests that need no Demo Session passed (sign-in page, redirects, signed-out REST refusal). The other 42 failed or did not run for the reason above.
+### Still to do
+
+- The user signs in with Google on the deployed site and confirms it lands on the app. Then set this task to `done`.
 
 ### Verified locally
 
